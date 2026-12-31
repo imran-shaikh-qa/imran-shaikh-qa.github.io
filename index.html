@@ -114,7 +114,7 @@
             <label for="signerName" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1">
               1. Name <span class="text-rose-400">*</span>
             </label>
-            <input id="signerName" type="text" placeholder="e.g. Aarav Mehta"
+            <input id="signerName" type="text" placeholder="Enter your name"
               class="w-full rounded-xl bg-slate-950 border border-slate-700 focus:border-amber-400 px-3.5 py-2.5 text-sm text-white outline-none" />
             <div class="flex items-center justify-between mt-1">
               <p id="nameError" class="hidden text-xs text-rose-400">Name is required.</p>
@@ -186,7 +186,7 @@
   <canvas id="confettiCanvas" class="fixed inset-0 pointer-events-none z-50"></canvas>
 
   <script>
-    const STORAGE_KEY = 'nye_2026_board_v2';
+    const STORAGE_KEY = 'nye_2026_board_v3_blank';
     const FUNNY_EMOTICONS = [
       '(ง •̀_•́)ง', 'ლ(╹◡╹ლ)', '(づ｡◕‿‿◕｡)づ', '¯\_(ツ)_/¯',
       '(☞ﾟヮﾟ)☞', 'ʕ•ᴥ•ʔ', '(⌐■_■)', '٩(ˊᗜˋ*)و',
@@ -262,45 +262,15 @@
       hasSigned = false;
     });
 
-    function makeSampleSig(text, color = '#fef3c7') {
-      const c = document.createElement('canvas');
-      c.width = 320;
-      c.height = 90;
-      const x = c.getContext('2d');
-      x.font = 'bold 42px "Caveat", cursive';
-      x.fillStyle = color;
-      x.fillText(text, 14, 58);
-      return c.toDataURL('image/png');
-    }
-
-    const seedEntries = [
-      {
-        id: 's1',
-        name: 'Aarav Mehta',
-        resolution: 'More travel & 2027 wins',
-        sigLight: makeSampleSig('Aarav M.', '#fef3c7'),
-        sigDark: makeSampleSig('Aarav M.', '#0f172a'),
-        tilt: -2
-      },
-      {
-        id: 's2',
-        name: 'Priya Sharma',
-        resolution: 'Good health & big laughs',
-        sigLight: makeSampleSig('Priya S.', '#bae6fd'),
-        sigDark: makeSampleSig('Priya S.', '#0369a1'),
-        tilt: 1.5
-      }
-    ];
-
     function loadEntries() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed) && parsed.length) return parsed;
+          if (Array.isArray(parsed)) return parsed;
         }
       } catch (e) {}
-      return seedEntries;
+      return [];
     }
 
     function saveEntries(list) {
@@ -317,12 +287,24 @@
       const area = document.getElementById('boardCanvasArea');
       document.getElementById('countLabel').textContent = `${entries.length} signed`;
 
+      if (!entries.length) {
+        const emptyColor = isWhiteboard ? 'text-slate-500' : 'text-emerald-100/60';
+        area.innerHTML = `
+          <div class="col-span-full flex flex-col items-center justify-center py-24 text-center">
+            <p class="font-chalk text-4xl ${emptyColor}">The board is blank — sign on the left to start.</p>
+          </div>
+        `;
+        return;
+      }
+
       area.innerHTML = entries.map(item => {
         const emo = getNameEmoticon(item.name);
         const sigSrc = isWhiteboard ? (item.sigDark || item.sigLight) : (item.sigLight || item.sigDark);
         const nameColor = isWhiteboard ? 'text-slate-900' : 'text-amber-200';
         const subColor = isWhiteboard ? 'text-slate-600' : 'text-emerald-100/80';
-        const filterStyle = isWhiteboard && !item.sigDark ? 'filter: invert(1) hue-rotate(180deg);' : (!isWhiteboard && !item.sigLight ? 'filter: invert(1) hue-rotate(180deg);' : '');
+        const filterStyle = isWhiteboard && !item.sigDark
+          ? 'filter: invert(1) hue-rotate(180deg);'
+          : (!isWhiteboard && !item.sigLight ? 'filter: invert(1) hue-rotate(180deg);' : '');
 
         return `
           <div class="relative px-2 py-1" style="transform: rotate(${item.tilt || 0}deg);">
