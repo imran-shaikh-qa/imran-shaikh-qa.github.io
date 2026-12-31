@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2026 Blackboard &bull; Signature Wall</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Cormorant+Garamond:wght@700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: #0b0f17;
+      color: #f8fafc;
+      min-height: 100vh;
+    }
+    .font-serif-display {
+      font-family: 'Cormorant Garamond', serif;
+    }
+    .font-chalk {
+      font-family: 'Caveat', cursive;
+    }
+    .board-surface {
+      background:
+        radial-gradient(circle at 20% 20%, rgba(255, 255, 255, 0.04), transparent 45%),
+        radial-gradient(circle at 80% 75%, rgba(255, 255, 255, 0.03), transparent 50%),
+        repeating-linear-gradient(0deg, rgba(255,255,255,0.012) 0px, rgba(255,255,255,0.012) 1px, transparent 1px, transparent 4px),
+        #15221b;
+      border: 12px solid #5c3a21;
+      box-shadow:
+        inset 0 0 60px rgba(0, 0, 0, 0.65),
+        0 20px 50px rgba(0, 0, 0, 0.55);
+    }
+    .board-surface.whiteboard {
+      background:
+        radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.95), rgba(241, 245, 249, 0.98));
+      border: 12px solid #cbd5e1;
+      color: #0f172a;
+      box-shadow:
+        inset 0 0 35px rgba(15, 23, 42, 0.08),
+        0 20px 50px rgba(0, 0, 0, 0.35);
+    }
+    .chalk-tray {
+      background: linear-gradient(180deg, #4a2d18, #331e0f);
+      box-shadow: 0 6px 16px rgba(0,0,0,0.45);
+    }
+    .whiteboard .chalk-tray {
+      background: linear-gradient(180deg, #94a3b8, #64748b);
+    }
+    #signaturePad {
+      touch-action: none;
+      cursor: crosshair;
+      background: #15221b;
+    }
+    #signaturePad.whiteboard-pad {
+      background: #ffffff;
+    }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff !important; }
+      #boardFrame { border-width: 4px !important; box-shadow: none !important; }
+    }
+  </style>
+</head>
+<body class="antialiased">
+
+  <!-- Header -->
+  <header class="border-b border-slate-800 bg-slate-950/80 backdrop-blur sticky top-0 z-30 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <span class="text-2xl">🖍️</span>
+        <div>
+          <h1 class="font-serif-display text-2xl font-bold text-amber-300 leading-none">
+            2026 &rarr; 2027 Signature Board
+          </h1>
+          <p class="text-xs text-slate-400 mt-0.5">Name, funny name-emoticon &amp; handwritten sign on one shared board</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="toggleSurfaceBtn" type="button"
+          class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-600 text-slate-200 hover:bg-slate-800 transition">
+          Switch to Whiteboard
+        </button>
+        <button id="toggleFormBtn" type="button"
+          class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-amber-400/40 text-amber-200 hover:bg-amber-400/10 transition">
+          Board Only View
+        </button>
+        <button id="celebrateBtn" type="button"
+          class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-400 text-slate-950 hover:bg-amber-300 transition">
+          Celebrate 2027
+        </button>
+        <button onclick="window.print()" type="button"
+          class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-100 hover:bg-slate-700 transition">
+          Print / PDF
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-7">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
+
+      <!-- Left: Mandatory 3-Field Signing Composer -->
+      <section id="composerPanel" class="lg:col-span-4 bg-slate-900/90 border border-slate-800 rounded-2xl p-5 no-print lg:sticky lg:top-20">
+        <h2 class="font-serif-display text-2xl font-bold text-amber-300">Sign the Board</h2>
+        <p class="text-xs text-slate-400 mt-1 mb-4">
+          All 3 fields are mandatory. Your funny emoticon is auto-generated from your name.
+        </p>
+
+        <form id="signForm" novalidate class="space-y-4">
+          <div>
+            <label for="signerName" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1">
+              1. Name <span class="text-rose-400">*</span>
+            </label>
+            <input id="signerName" type="text" placeholder="e.g. Aarav Mehta"
+              class="w-full rounded-xl bg-slate-950 border border-slate-700 focus:border-amber-400 px-3.5 py-2.5 text-sm text-white outline-none" />
+            <div class="flex items-center justify-between mt-1">
+              <p id="nameError" class="hidden text-xs text-rose-400">Name is required.</p>
+              <p id="emoticonPreview" class="text-xs text-amber-300 ml-auto"></p>
+            </div>
+          </div>
+
+          <div>
+            <label for="signerResolution" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1">
+              2. Resolution / Memory <span class="text-rose-400">*</span>
+            </label>
+            <textarea id="signerResolution" rows="3" placeholder="Quick 2026 memory or 2027 resolution..."
+              class="w-full rounded-xl bg-slate-950 border border-slate-700 focus:border-amber-400 px-3.5 py-2.5 text-sm text-white outline-none resize-none"></textarea>
+            <p id="resError" class="hidden text-xs text-rose-400 mt-1">Resolution or memory is required.</p>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="text-xs font-semibold uppercase tracking-wider text-slate-300">
+                3. Handwritten Sign <span class="text-rose-400">*</span>
+              </label>
+              <button id="clearSigBtn" type="button" class="text-xs text-slate-400 hover:text-amber-300 underline">
+                Clear
+              </button>
+            </div>
+            <div id="sigBox" class="rounded-xl overflow-hidden border-2 border-slate-700">
+              <canvas id="signaturePad" width="380" height="130" class="w-full h-32 block"></canvas>
+            </div>
+            <p id="sigError" class="hidden text-xs text-rose-400 mt-1">Handwritten signature is required.</p>
+          </div>
+
+          <button type="submit"
+            class="w-full py-3 rounded-xl font-bold text-sm bg-gradient-to-r from-amber-300 to-yellow-500 text-slate-950 hover:from-amber-200 hover:to-yellow-400 transition">
+            Stick to Board
+          </button>
+        </form>
+      </section>
+
+      <!-- Right: Single Unified Blackboard / Whiteboard -->
+      <section id="boardColumn" class="lg:col-span-8">
+        <div id="boardFrame" class="board-surface rounded-2xl overflow-hidden transition-all duration-300">
+          <!-- Board Header -->
+          <div class="px-6 pt-5 pb-3 flex flex-wrap items-center justify-between gap-2 border-b border-current/15">
+            <div>
+              <span class="font-chalk text-3xl tracking-wide opacity-95">Everyone's Signatures &bull; 2026</span>
+            </div>
+            <span id="countLabel" class="text-xs font-semibold px-3 py-1 rounded-full bg-black/25 text-amber-200">
+              0 signed
+            </span>
+          </div>
+
+          <!-- Freeform Chalk/Marker Canvas Area -->
+          <div id="boardCanvasArea" class="p-6 min-h-[540px] grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-x-8 gap-y-10 items-start">
+            <!-- Signatures injected here -->
+          </div>
+
+          <!-- Chalk / Marker Tray -->
+          <div class="chalk-tray h-5 px-6 flex items-center gap-3">
+            <span class="w-8 h-2 rounded-full bg-amber-100/80"></span>
+            <span class="w-7 h-2 rounded-full bg-sky-200/80"></span>
+            <span class="w-6 h-2 rounded-full bg-rose-200/80"></span>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <canvas id="confettiCanvas" class="fixed inset-0 pointer-events-none z-50"></canvas>
+
+  <script>
+    const STORAGE_KEY = 'nye_2026_board_v2';
+    const FUNNY_EMOTICONS = [
+      '(ง •̀_•́)ง', 'ლ(╹◡╹ლ)', '(づ｡◕‿‿◕｡)づ', '¯\_(ツ)_/¯',
+      '(☞ﾟヮﾟ)☞', 'ʕ•ᴥ•ʔ', '(⌐■_■)', '٩(ˊᗜˋ*)و',
+      '(｡•̀ᴗ-)✧', '(=^･ω･^=)', '＼(＾O＾)／', '(•̀ᴗ•́)و'
+    ];
+
+    function getNameEmoticon(name) {
+      let hash = 0;
+      const clean = name.trim().toLowerCase();
+      for (let i = 0; i < clean.length; i++) {
+        hash = (hash * 31 + clean.charCodeAt(i)) >>> 0;
+      }
+      return FUNNY_EMOTICONS[hash % FUNNY_EMOTICONS.length];
+    }
+
+    // Signature Canvas
+    const pad = document.getElementById('signaturePad');
+    const pctx = pad.getContext('2d');
+    let drawing = false;
+    let hasSigned = false;
+    let isWhiteboard = false;
+
+    function setupPad() {
+      const ratio = Math.max(window.devicePixelRatio || 1, 1);
+      const rect = pad.getBoundingClientRect();
+      pad.width = Math.max(rect.width, 240) * ratio;
+      pad.height = Math.max(rect.height, 100) * ratio;
+      pctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+      pctx.lineWidth = 3;
+      pctx.lineCap = 'round';
+      pctx.lineJoin = 'round';
+      pctx.strokeStyle = isWhiteboard ? '#0f172a' : '#fef3c7';
+    }
+
+    setTimeout(setupPad, 40);
+
+    function coords(e) {
+      const r = pad.getBoundingClientRect();
+      const x = (e.touches ? e.touches[0].clientX : e.clientX) - r.left;
+      const y = (e.touches ? e.touches[0].clientY : e.clientY) - r.top;
+      return { x, y };
+    }
+
+    function startPad(e) {
+      drawing = true;
+      hasSigned = true;
+      document.getElementById('sigError').classList.add('hidden');
+      document.getElementById('sigBox').classList.remove('border-rose-500');
+      const { x, y } = coords(e);
+      pctx.beginPath();
+      pctx.moveTo(x, y);
+    }
+
+    function movePad(e) {
+      if (!drawing) return;
+      e.preventDefault();
+      const { x, y } = coords(e);
+      pctx.lineTo(x, y);
+      pctx.stroke();
+    }
+
+    function stopPad() { drawing = false; }
+
+    pad.addEventListener('mousedown', startPad);
+    pad.addEventListener('mousemove', movePad);
+    window.addEventListener('mouseup', stopPad);
+    pad.addEventListener('touchstart', startPad, { passive: false });
+    pad.addEventListener('touchmove', movePad, { passive: false });
+    window.addEventListener('touchend', stopPad);
+
+    document.getElementById('clearSigBtn').addEventListener('click', () => {
+      pctx.clearRect(0, 0, pad.width, pad.height);
+      hasSigned = false;
+    });
+
+    function makeSampleSig(text, color = '#fef3c7') {
+      const c = document.createElement('canvas');
+      c.width = 320;
+      c.height = 90;
+      const x = c.getContext('2d');
+      x.font = 'bold 42px "Caveat", cursive';
+      x.fillStyle = color;
+      x.fillText(text, 14, 58);
+      return c.toDataURL('image/png');
+    }
+
+    const seedEntries = [
+      {
+        id: 's1',
+        name: 'Aarav Mehta',
+        resolution: 'More travel & 2027 wins',
+        sigLight: makeSampleSig('Aarav M.', '#fef3c7'),
+        sigDark: makeSampleSig('Aarav M.', '#0f172a'),
+        tilt: -2
+      },
+      {
+        id: 's2',
+        name: 'Priya Sharma',
+        resolution: 'Good health & big laughs',
+        sigLight: makeSampleSig('Priya S.', '#bae6fd'),
+        sigDark: makeSampleSig('Priya S.', '#0369a1'),
+        tilt: 1.5
+      }
+    ];
+
+    function loadEntries() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length) return parsed;
+        }
+      } catch (e) {}
+      return seedEntries;
+    }
+
+    function saveEntries(list) {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(list)); } catch (e) {}
+    }
+
+    let entries = loadEntries();
+
+    function esc(s) {
+      return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function renderBoard() {
+      const area = document.getElementById('boardCanvasArea');
+      document.getElementById('countLabel').textContent = `${entries.length} signed`;
+
+      area.innerHTML = entries.map(item => {
+        const emo = getNameEmoticon(item.name);
+        const sigSrc = isWhiteboard ? (item.sigDark || item.sigLight) : (item.sigLight || item.sigDark);
+        const nameColor = isWhiteboard ? 'text-slate-900' : 'text-amber-200';
+        const subColor = isWhiteboard ? 'text-slate-600' : 'text-emerald-100/80';
+        const filterStyle = isWhiteboard && !item.sigDark ? 'filter: invert(1) hue-rotate(180deg);' : (!isWhiteboard && !item.sigLight ? 'filter: invert(1) hue-rotate(180deg);' : '');
+
+        return `
+          <div class="relative px-2 py-1" style="transform: rotate(${item.tilt || 0}deg);">
+            <div class="flex items-baseline justify-between gap-2">
+              <span class="font-chalk text-3xl font-bold ${nameColor} leading-none">${esc(item.name)}</span>
+              <span class="text-xs font-mono ${subColor} shrink-0">${esc(emo)}</span>
+            </div>
+            <p class="font-chalk text-xl ${subColor} leading-tight mt-1">${esc(item.resolution)}</p>
+            <img src="${sigSrc}" alt="${esc(item.name)} signature" style="${filterStyle}"
+              class="h-16 w-auto max-w-full object-contain mt-1 select-none" />
+          </div>
+        `;
+      }).join('');
+    }
+
+    const nameInput = document.getElementById('signerName');
+    const emoPreview = document.getElementById('emoticonPreview');
+    nameInput.addEventListener('input', () => {
+      const v = nameInput.value.trim();
+      emoPreview.textContent = v ? `Emoticon: ${getNameEmoticon(v)}` : '';
+    });
+
+    document.getElementById('signForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const resInput = document.getElementById('signerResolution');
+      const nameVal = nameInput.value.trim();
+      const resVal = resInput.value.trim();
+
+      let ok = true;
+      document.getElementById('nameError').classList.toggle('hidden', !!nameVal);
+      nameInput.classList.toggle('border-rose-500', !nameVal);
+      if (!nameVal) ok = false;
+
+      document.getElementById('resError').classList.toggle('hidden', !!resVal);
+      resInput.classList.toggle('border-rose-500', !resVal);
+      if (!resVal) ok = false;
+
+      document.getElementById('sigError').classList.toggle('hidden', hasSigned);
+      document.getElementById('sigBox').classList.toggle('border-rose-500', !hasSigned);
+      if (!hasSigned) ok = false;
+
+      if (!ok) return;
+
+      const dataUrl = pad.toDataURL('image/png');
+      const tilt = Number(((Math.random() * 5) - 2.5).toFixed(1));
+
+      entries.unshift({
+        id: 'e-' + Date.now(),
+        name: nameVal,
+        resolution: resVal,
+        sigLight: isWhiteboard ? null : dataUrl,
+        sigDark: isWhiteboard ? dataUrl : null,
+        tilt
+      });
+
+      saveEntries(entries);
+      renderBoard();
+
+      nameInput.value = '';
+      resInput.value = '';
+      emoPreview.textContent = '';
+      pctx.clearRect(0, 0, pad.width, pad.height);
+      hasSigned = false;
+      launchConfetti();
+    });
+
+    // Toggle Blackboard / Whiteboard
+    const boardFrame = document.getElementById('boardFrame');
+    const toggleSurfaceBtn = document.getElementById('toggleSurfaceBtn');
+    toggleSurfaceBtn.addEventListener('click', () => {
+      isWhiteboard = !isWhiteboard;
+      boardFrame.classList.toggle('whiteboard', isWhiteboard);
+      pad.classList.toggle('whiteboard-pad', isWhiteboard);
+      toggleSurfaceBtn.textContent = isWhiteboard ? 'Switch to Blackboard' : 'Switch to Whiteboard';
+      pctx.clearRect(0, 0, pad.width, pad.height);
+      hasSigned = false;
+      setupPad();
+      renderBoard();
+    });
+
+    // Toggle Board Only View
+    let boardOnly = false;
+    const toggleFormBtn = document.getElementById('toggleFormBtn');
+    const composerPanel = document.getElementById('composerPanel');
+    const boardColumn = document.getElementById('boardColumn');
+    toggleFormBtn.addEventListener('click', () => {
+      boardOnly = !boardOnly;
+      composerPanel.classList.toggle('hidden', boardOnly);
+      boardColumn.classList.toggle('lg:col-span-8', !boardOnly);
+      boardColumn.classList.toggle('lg:col-span-12', boardOnly);
+      toggleFormBtn.textContent = boardOnly ? 'Show Signing Form' : 'Board Only View';
+    });
+
+    // Confetti
+    function launchConfetti() {
+      const c = document.getElementById('confettiCanvas');
+      const cx = c.getContext('2d');
+      c.width = window.innerWidth;
+      c.height = window.innerHeight;
+      const colors = ['#fbbf24', '#38bdf8', '#f472b6', '#a7f3d0', '#ffffff'];
+      const parts = Array.from({ length: 90 }, () => ({
+        x: Math.random() * c.width,
+        y: -20 - Math.random() * 100,
+        r: 4 + Math.random() * 5,
+        vy: 2.5 + Math.random() * 3,
+        vx: (Math.random() - 0.5) * 2.5,
+        color: colors[Math.floor(Math.random() * colors.length)]
+      }));
+      let f = 0;
+      function step() {
+        cx.clearRect(0, 0, c.width, c.height);
+        parts.forEach(p => {
+          p.y += p.vy;
+          p.x += p.vx;
+          cx.fillStyle = p.color;
+          cx.fillRect(p.x, p.y, p.r, p.r * 1.3);
+        });
+        if (++f < 130) requestAnimationFrame(step);
+        else cx.clearRect(0, 0, c.width, c.height);
+      }
+      step();
+    }
+
+    document.getElementById('celebrateBtn').addEventListener('click', launchConfetti);
+    renderBoard();
+  </script>
+</body>
+</html>
