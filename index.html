@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>2026 Blackboard &bull; Live Signature Wall</title>
+  <title>2026 &rarr; 2027 Sticky Note Wall</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -11,63 +11,122 @@
   <style>
     body {
       font-family: 'Plus Jakarta Sans', sans-serif;
-      background: #0b0f17;
+      background: #0d1017;
       color: #f8fafc;
       min-height: 100vh;
     }
     .font-serif-display { font-family: 'Cormorant Garamond', serif; }
-    .font-chalk { font-family: 'Caveat', cursive; }
-    .board-surface {
+    .font-note { font-family: 'Caveat', cursive; }
+
+    /* Real-world plastered wall with subtle shadows & vine vibe */
+    .sticky-wall {
+      position: relative;
       background:
-        radial-gradient(circle at 20% 20%, rgba(255, 255, 255, 0.04), transparent 45%),
-        radial-gradient(circle at 80% 75%, rgba(255, 255, 255, 0.03), transparent 50%),
-        repeating-linear-gradient(0deg, rgba(255,255,255,0.012) 0px, rgba(255,255,255,0.012) 1px, transparent 1px, transparent 4px),
-        #15221b;
-      border: 12px solid #5c3a21;
-      box-shadow: inset 0 0 60px rgba(0, 0, 0, 0.65), 0 20px 50px rgba(0, 0, 0, 0.55);
+        radial-gradient(circle at 12% 8%, rgba(34, 197, 94, 0.14), transparent 28%),
+        radial-gradient(circle at 88% 14%, rgba(250, 204, 21, 0.08), transparent 32%),
+        radial-gradient(circle at 50% 60%, rgba(255, 255, 255, 0.06), transparent 65%),
+        linear-gradient(165deg, #e7e5df 0%, #dcd8cf 52%, #cbc6bc 100%);
+      box-shadow:
+        inset 0 0 90px rgba(15, 23, 42, 0.24),
+        0 24px 60px rgba(0, 0, 0, 0.55);
+      border: 10px solid #262b36;
     }
-    .board-surface.whiteboard {
-      background: radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.95), rgba(241, 245, 249, 0.98));
-      border: 12px solid #cbd5e1;
-      color: #0f172a;
-      box-shadow: inset 0 0 35px rgba(15, 23, 42, 0.08), 0 20px 50px rgba(0, 0, 0, 0.35);
+
+    /* Decorative corner vine leaves (pure CSS SVG background) */
+    .vine-corner {
+      position: absolute;
+      top: -6px;
+      left: -6px;
+      width: 240px;
+      height: 150px;
+      pointer-events: none;
+      opacity: 0.72;
+      z-index: 1;
     }
-    .chalk-tray {
-      background: linear-gradient(180deg, #4a2d18, #331e0f);
-      box-shadow: 0 6px 16px rgba(0,0,0,0.45);
+
+    .sticky-note {
+      position: relative;
+      color: #18181b;
+      border-radius: 2px 6px 14px 4px;
+      box-shadow:
+        0 10px 18px -6px rgba(15, 23, 42, 0.28),
+        0 2px 5px rgba(15, 23, 42, 0.14),
+        inset 0 -18px 24px -18px rgba(0, 0, 0, 0.18);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      transform-origin: top center;
     }
-    .whiteboard .chalk-tray { background: linear-gradient(180deg, #94a3b8, #64748b); }
-    #signaturePad { touch-action: none; cursor: crosshair; background: #15221b; }
-    #signaturePad.whiteboard-pad { background: #ffffff; }
+    .sticky-note:hover {
+      transform: rotate(0deg) scale(1.03) !important;
+      z-index: 20;
+      box-shadow: 0 18px 28px -8px rgba(15, 23, 42, 0.36);
+    }
+
+    /* Realistic adhesive strip at top */
+    .sticky-note::before {
+      content: "";
+      position: absolute;
+      top: -7px;
+      left: 50%;
+      transform: translateX(-50%) rotate(-1deg);
+      width: 68px;
+      height: 16px;
+      background: rgba(255, 255, 255, 0.42);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+      backdrop-filter: blur(1px);
+      border-radius: 1px;
+    }
+
+    /* Subtle curled bottom-right corner */
+    .sticky-note::after {
+      content: "";
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      width: 22px;
+      height: 22px;
+      background: linear-gradient(135deg, transparent 50%, rgba(0, 0, 0, 0.11) 50%);
+      border-bottom-right-radius: 14px;
+      pointer-events: none;
+    }
+
+    .note-yellow { background: linear-gradient(180deg, #fef08a 0%, #fde047 100%); }
+    .note-lime   { background: linear-gradient(180deg, #d9f99d 0%, #bef264 100%); }
+    .note-pink   { background: linear-gradient(180deg, #fbcfe8 0%, #f9a8d4 100%); }
+    .note-peach  { background: linear-gradient(180deg, #fed7aa 0%, #fdba74 100%); }
+    .note-sky    { background: linear-gradient(180deg, #bae6fd 0%, #7dd3fc 100%); }
+    .note-cream  { background: linear-gradient(180deg, #fef9c3 0%, #fef08a 100%); }
+
+    #signaturePad {
+      touch-action: none;
+      cursor: crosshair;
+      background: #fef9c3;
+    }
+
     @media print {
       .no-print { display: none !important; }
       body { background: #fff !important; }
-      #boardFrame { border-width: 4px !important; box-shadow: none !important; }
+      .sticky-wall { border-width: 2px !important; box-shadow: none !important; }
     }
   </style>
 </head>
 <body class="antialiased">
 
-  <header class="border-b border-slate-800 bg-slate-950/80 backdrop-blur sticky top-0 z-30 no-print">
+  <header class="border-b border-slate-800 bg-slate-950/85 backdrop-blur sticky top-0 z-30 no-print">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
-        <span class="text-2xl">🖍️</span>
+        <span class="text-2xl">📌</span>
         <div>
           <h1 class="font-serif-display text-2xl font-bold text-amber-300 leading-none">
-            2026 &rarr; 2027 Live Signature Board
+            2026 &rarr; 2027 Sticky Note Wall
           </h1>
-          <p id="syncStatus" class="text-xs text-emerald-400 mt-0.5">Connecting to live board...</p>
+          <p id="syncStatus" class="text-xs text-emerald-400 mt-0.5">Connecting to live wall...</p>
         </div>
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
-        <button id="toggleSurfaceBtn" type="button"
-          class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-600 text-slate-200 hover:bg-slate-800 transition">
-          Switch to Whiteboard
-        </button>
         <button id="toggleFormBtn" type="button"
           class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-amber-400/40 text-amber-200 hover:bg-amber-400/10 transition">
-          Board Only View
+          Wall Only View
         </button>
         <button id="celebrateBtn" type="button"
           class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-400 text-slate-950 hover:bg-amber-300 transition">
@@ -84,10 +143,11 @@
   <main class="max-w-7xl mx-auto px-4 sm:px-6 py-7">
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
 
-      <section id="composerPanel" class="lg:col-span-4 bg-slate-900/90 border border-slate-800 rounded-2xl p-5 no-print lg:sticky lg:top-20">
-        <h2 class="font-serif-display text-2xl font-bold text-amber-300">Sign the Board</h2>
+      <!-- Left: Mandatory 3-Field Signing Composer -->
+      <section id="composerPanel" class="lg:col-span-4 bg-slate-900/95 border border-slate-800 rounded-2xl p-5 no-print lg:sticky lg:top-20">
+        <h2 class="font-serif-display text-2xl font-bold text-amber-300">Stick a Note</h2>
         <p class="text-xs text-slate-400 mt-1 mb-4">
-          All 3 fields are mandatory. Everyone with the link sees your signature live.
+          All 3 fields are mandatory. Your note sticks to the shared wall with a name emoji.
         </p>
 
         <form id="signForm" novalidate class="space-y-4">
@@ -129,27 +189,37 @@
 
           <button id="submitBtn" type="submit"
             class="w-full py-3 rounded-xl font-bold text-sm bg-gradient-to-r from-amber-300 to-yellow-500 text-slate-950 hover:from-amber-200 hover:to-yellow-400 transition">
-            Stick to Live Board
+            Stick to Live Wall
           </button>
         </form>
       </section>
 
-      <section id="boardColumn" class="lg:col-span-8">
-        <div id="boardFrame" class="board-surface rounded-2xl overflow-hidden transition-all duration-300">
-          <div class="px-6 pt-5 pb-3 flex flex-wrap items-center justify-between gap-2 border-b border-current/15">
-            <span class="font-chalk text-3xl tracking-wide opacity-95">Everyone's Signatures &bull; 2026</span>
-            <span id="countLabel" class="text-xs font-semibold px-3 py-1 rounded-full bg-black/25 text-amber-200">
-              0 signed
+      <!-- Right: Organic Clustered Sticky Note Wall -->
+      <section id="wallColumn" class="lg:col-span-8">
+        <div class="sticky-wall rounded-2xl overflow-hidden min-h-[620px] p-6 sm:p-9">
+          <!-- Subtle Vine Accent -->
+          <svg class="vine-corner" viewBox="0 0 240 150" fill="none" aria-hidden="true">
+            <path d="M-10 10 C55 25, 95 75, 195 110" stroke="#2f5d3a" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M45 22 C65 5, 85 8, 92 24 C74 34, 56 32, 45 22Z" fill="#3b7a47"/>
+            <path d="M98 48 C122 34, 140 42, 142 60 C122 65, 106 60, 98 48Z" fill="#2f5d3a"/>
+            <path d="M148 82 C172 72, 192 84, 190 102 C170 104, 155 96, 148 82Z" fill="#478f54"/>
+            <path d="M24 38 C14 64, 22 86, 40 88 C46 68, 38 50, 24 38Z" fill="#356e40"/>
+          </svg>
+
+          <!-- Wall Header -->
+          <div class="relative z-10 flex flex-wrap items-center justify-between gap-3 mb-7 pb-3 border-b border-slate-900/15">
+            <div>
+              <span class="font-note text-4xl font-bold text-slate-900 tracking-wide">
+                2026 Memory Wall
+              </span>
+            </div>
+            <span id="countLabel" class="text-xs font-bold px-3.5 py-1.5 rounded-full bg-slate-900/80 text-amber-200">
+              0 notes
             </span>
           </div>
 
-          <div id="boardCanvasArea" class="p-6 min-h-[540px] grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-x-8 gap-y-10 items-start">
-          </div>
-
-          <div class="chalk-tray h-5 px-6 flex items-center gap-3">
-            <span class="w-8 h-2 rounded-full bg-amber-100/80"></span>
-            <span class="w-7 h-2 rounded-full bg-sky-200/80"></span>
-            <span class="w-6 h-2 rounded-full bg-rose-200/80"></span>
+          <!-- Non-linear / Staggered Sticky Notes Cluster -->
+          <div id="wallCanvasArea" class="relative z-10 flex flex-wrap justify-center items-start gap-x-5 gap-y-6 py-2">
           </div>
         </div>
       </section>
@@ -163,6 +233,7 @@
     const FIREBASE_DB_URL = "https://imran-4239d-default-rtdb.europe-west1.firebasedatabase.app";
     const DB_ENDPOINT = `${FIREBASE_DB_URL.replace(/\/$/, '')}/signatures.json`;
 
+    const NOTE_COLORS = ['note-yellow', 'note-lime', 'note-pink', 'note-peach', 'note-sky', 'note-cream'];
     const FUNNY_EMOJIS = [
       '🤪', '🥳', '😎', '🦄', '🦖', '🐵',
       '🤠', '🦊', '🐧', '🐸', '🦁', '🐼',
@@ -170,20 +241,23 @@
       '🧙‍♂️', '🦸', '🤖', '👻', '🍕', '🎉'
     ];
 
-    function getNameEmoji(name) {
+    function hashString(str) {
       let hash = 0;
-      const clean = name.trim().toLowerCase();
+      const clean = String(str || '').trim().toLowerCase();
       for (let i = 0; i < clean.length; i++) {
         hash = (hash * 31 + clean.charCodeAt(i)) >>> 0;
       }
-      return FUNNY_EMOJIS[hash % FUNNY_EMOJIS.length];
+      return hash;
+    }
+
+    function getNameEmoji(name) {
+      return FUNNY_EMOJIS[hashString(name) % FUNNY_EMOJIS.length];
     }
 
     const pad = document.getElementById('signaturePad');
     const pctx = pad.getContext('2d');
     let drawing = false;
     let hasSigned = false;
-    let isWhiteboard = false;
     let entries = [];
 
     function setupPad() {
@@ -195,7 +269,7 @@
       pctx.lineWidth = 3;
       pctx.lineCap = 'round';
       pctx.lineJoin = 'round';
-      pctx.strokeStyle = isWhiteboard ? '#0f172a' : '#fef3c7';
+      pctx.strokeStyle = '#18181b';
     }
     setTimeout(setupPad, 40);
 
@@ -244,37 +318,48 @@
         .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
 
-    function renderBoard() {
-      const area = document.getElementById('boardCanvasArea');
-      document.getElementById('countLabel').textContent = `${entries.length} signed`;
+    function renderWall() {
+      const area = document.getElementById('wallCanvasArea');
+      document.getElementById('countLabel').textContent = `${entries.length} ${entries.length === 1 ? 'note' : 'notes'}`;
 
       if (!entries.length) {
-        const emptyColor = isWhiteboard ? 'text-slate-500' : 'text-emerald-100/60';
         area.innerHTML = `
-          <div class="col-span-full flex flex-col items-center justify-center py-24 text-center">
-            <p class="font-chalk text-4xl ${emptyColor}">The board is blank — sign on the left to start.</p>
+          <div class="w-full py-28 text-center">
+            <p class="font-note text-4xl text-slate-700/80">Empty wall — stick the first note from the left.</p>
           </div>
         `;
         return;
       }
 
-      area.innerHTML = entries.map(item => {
+      const offsets = [0, 26, -12, 34, -18, 16, 30, -8];
+      const rotations = [-4.5, 3.2, -2.1, 5.0, -3.6, 2.4, -5.2, 3.8];
+
+      area.innerHTML = entries.map((item, idx) => {
+        const h = hashString(item.id || item.name);
+        const colorClass = item.colorClass || NOTE_COLORS[h % NOTE_COLORS.length];
+        const rot = item.tilt !== undefined ? item.tilt : rotations[idx % rotations.length];
+        const yShift = offsets[idx % offsets.length];
         const emoji = getNameEmoji(item.name);
-        const nameColor = isWhiteboard ? 'text-slate-900' : 'text-amber-200';
-        const subColor = isWhiteboard ? 'text-slate-600' : 'text-emerald-100/80';
-        const needsInvert = (isWhiteboard && !item.drawnOnWhite) || (!isWhiteboard && item.drawnOnWhite);
+        const needsInvert = item.drawnOnWhite === false;
         const filterStyle = needsInvert ? 'filter: invert(1) hue-rotate(180deg);' : '';
 
         return `
-          <div class="relative px-2 py-1" style="transform: rotate(${item.tilt || 0}deg);">
-            <div class="flex items-center justify-between gap-2">
-              <span class="font-chalk text-3xl font-bold ${nameColor} leading-none">${esc(item.name)}</span>
-              <span class="text-2xl leading-none shrink-0 select-none" aria-hidden="true">${emoji}</span>
+          <article class="sticky-note ${colorClass} w-52 sm:w-56 p-4 flex flex-col justify-between"
+            style="transform: translateY(${yShift}px) rotate(${rot}deg);">
+            <div>
+              <div class="flex items-start justify-between gap-2 pb-1.5 border-b border-slate-900/15">
+                <h3 class="font-note text-2xl font-bold text-slate-900 leading-none break-words">${esc(item.name)}</h3>
+                <span class="text-2xl leading-none shrink-0 select-none" aria-hidden="true">${emoji}</span>
+              </div>
+              <p class="font-note text-xl text-slate-800 leading-snug mt-2 break-words">
+                ${esc(item.resolution)}
+              </p>
             </div>
-            <p class="font-chalk text-xl ${subColor} leading-tight mt-1">${esc(item.resolution)}</p>
-            <img src="${item.sig}" alt="${esc(item.name)} signature" style="${filterStyle}"
-              class="h-16 w-auto max-w-full object-contain mt-1 select-none" />
-          </div>
+            <div class="mt-3 pt-1.5 border-t border-slate-900/10">
+              <img src="${item.sig}" alt="${esc(item.name)} signature" style="${filterStyle}"
+                class="h-12 w-full object-contain select-none" />
+            </div>
+          </article>
         `;
       }).join('');
     }
@@ -289,7 +374,7 @@
           ? Object.entries(data).map(([id, val]) => ({ id, ...val })).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0))
           : [];
         entries = list;
-        renderBoard();
+        renderWall();
         statusEl.textContent = 'Live synced across all devices';
         statusEl.className = 'text-xs text-emerald-400 mt-0.5';
       } catch (err) {
@@ -331,13 +416,14 @@
         name: nameVal,
         resolution: resVal,
         sig: pad.toDataURL('image/png'),
-        drawnOnWhite: isWhiteboard,
-        tilt: Number(((Math.random() * 5) - 2.5).toFixed(1)),
+        drawnOnWhite: true,
+        colorClass: NOTE_COLORS[Math.floor(Math.random() * NOTE_COLORS.length)],
+        tilt: Number(((Math.random() * 10) - 5).toFixed(1)),
         createdAt: Date.now()
       };
 
       submitBtn.disabled = true;
-      submitBtn.textContent = 'Posting to live wall...';
+      submitBtn.textContent = 'Sticking to wall...';
 
       try {
         const res = await fetch(DB_ENDPOINT, {
@@ -358,33 +444,20 @@
         alert('Could not post to Firebase. Check your Realtime Database rules.');
       } finally {
         submitBtn.disabled = false;
-        submitBtn.textContent = 'Stick to Live Board';
+        submitBtn.textContent = 'Stick to Live Wall';
       }
     });
 
-    const boardFrame = document.getElementById('boardFrame');
-    const toggleSurfaceBtn = document.getElementById('toggleSurfaceBtn');
-    toggleSurfaceBtn.addEventListener('click', () => {
-      isWhiteboard = !isWhiteboard;
-      boardFrame.classList.toggle('whiteboard', isWhiteboard);
-      pad.classList.toggle('whiteboard-pad', isWhiteboard);
-      toggleSurfaceBtn.textContent = isWhiteboard ? 'Switch to Blackboard' : 'Switch to Whiteboard';
-      pctx.clearRect(0, 0, pad.width, pad.height);
-      hasSigned = false;
-      setupPad();
-      renderBoard();
-    });
-
-    let boardOnly = false;
+    let wallOnly = false;
     const toggleFormBtn = document.getElementById('toggleFormBtn');
     const composerPanel = document.getElementById('composerPanel');
-    const boardColumn = document.getElementById('boardColumn');
+    const wallColumn = document.getElementById('wallColumn');
     toggleFormBtn.addEventListener('click', () => {
-      boardOnly = !boardOnly;
-      composerPanel.classList.toggle('hidden', boardOnly);
-      boardColumn.classList.toggle('lg:col-span-8', !boardOnly);
-      boardColumn.classList.toggle('lg:col-span-12', boardOnly);
-      toggleFormBtn.textContent = boardOnly ? 'Show Signing Form' : 'Board Only View';
+      wallOnly = !wallOnly;
+      composerPanel.classList.toggle('hidden', wallOnly);
+      wallColumn.classList.toggle('lg:col-span-8', !wallOnly);
+      wallColumn.classList.toggle('lg:col-span-12', wallOnly);
+      toggleFormBtn.textContent = wallOnly ? 'Show Signing Form' : 'Wall Only View';
     });
 
     function launchConfetti() {
