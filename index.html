@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>2026 Blackboard &bull; Signature Wall</title>
+  <title>2026 Blackboard &bull; Live Signature Wall</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -15,12 +15,8 @@
       color: #f8fafc;
       min-height: 100vh;
     }
-    .font-serif-display {
-      font-family: 'Cormorant Garamond', serif;
-    }
-    .font-chalk {
-      font-family: 'Caveat', cursive;
-    }
+    .font-serif-display { font-family: 'Cormorant Garamond', serif; }
+    .font-chalk { font-family: 'Caveat', cursive; }
     .board-surface {
       background:
         radial-gradient(circle at 20% 20%, rgba(255, 255, 255, 0.04), transparent 45%),
@@ -28,34 +24,21 @@
         repeating-linear-gradient(0deg, rgba(255,255,255,0.012) 0px, rgba(255,255,255,0.012) 1px, transparent 1px, transparent 4px),
         #15221b;
       border: 12px solid #5c3a21;
-      box-shadow:
-        inset 0 0 60px rgba(0, 0, 0, 0.65),
-        0 20px 50px rgba(0, 0, 0, 0.55);
+      box-shadow: inset 0 0 60px rgba(0, 0, 0, 0.65), 0 20px 50px rgba(0, 0, 0, 0.55);
     }
     .board-surface.whiteboard {
-      background:
-        radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.95), rgba(241, 245, 249, 0.98));
+      background: radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.95), rgba(241, 245, 249, 0.98));
       border: 12px solid #cbd5e1;
       color: #0f172a;
-      box-shadow:
-        inset 0 0 35px rgba(15, 23, 42, 0.08),
-        0 20px 50px rgba(0, 0, 0, 0.35);
+      box-shadow: inset 0 0 35px rgba(15, 23, 42, 0.08), 0 20px 50px rgba(0, 0, 0, 0.35);
     }
     .chalk-tray {
       background: linear-gradient(180deg, #4a2d18, #331e0f);
       box-shadow: 0 6px 16px rgba(0,0,0,0.45);
     }
-    .whiteboard .chalk-tray {
-      background: linear-gradient(180deg, #94a3b8, #64748b);
-    }
-    #signaturePad {
-      touch-action: none;
-      cursor: crosshair;
-      background: #15221b;
-    }
-    #signaturePad.whiteboard-pad {
-      background: #ffffff;
-    }
+    .whiteboard .chalk-tray { background: linear-gradient(180deg, #94a3b8, #64748b); }
+    #signaturePad { touch-action: none; cursor: crosshair; background: #15221b; }
+    #signaturePad.whiteboard-pad { background: #ffffff; }
     @media print {
       .no-print { display: none !important; }
       body { background: #fff !important; }
@@ -65,16 +48,15 @@
 </head>
 <body class="antialiased">
 
-  <!-- Header -->
   <header class="border-b border-slate-800 bg-slate-950/80 backdrop-blur sticky top-0 z-30 no-print">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
         <span class="text-2xl">🖍️</span>
         <div>
           <h1 class="font-serif-display text-2xl font-bold text-amber-300 leading-none">
-            2026 &rarr; 2027 Signature Board
+            2026 &rarr; 2027 Live Signature Board
           </h1>
-          <p class="text-xs text-slate-400 mt-0.5">Name, funny name-emoticon &amp; handwritten sign on one shared board</p>
+          <p id="syncStatus" class="text-xs text-emerald-400 mt-0.5">Connecting to live board...</p>
         </div>
       </div>
 
@@ -102,11 +84,10 @@
   <main class="max-w-7xl mx-auto px-4 sm:px-6 py-7">
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
 
-      <!-- Left: Mandatory 3-Field Signing Composer -->
       <section id="composerPanel" class="lg:col-span-4 bg-slate-900/90 border border-slate-800 rounded-2xl p-5 no-print lg:sticky lg:top-20">
         <h2 class="font-serif-display text-2xl font-bold text-amber-300">Sign the Board</h2>
         <p class="text-xs text-slate-400 mt-1 mb-4">
-          All 3 fields are mandatory. Your funny emoticon is auto-generated from your name.
+          All 3 fields are mandatory. Everyone with the link sees your signature live.
         </p>
 
         <form id="signForm" novalidate class="space-y-4">
@@ -118,7 +99,7 @@
               class="w-full rounded-xl bg-slate-950 border border-slate-700 focus:border-amber-400 px-3.5 py-2.5 text-sm text-white outline-none" />
             <div class="flex items-center justify-between mt-1">
               <p id="nameError" class="hidden text-xs text-rose-400">Name is required.</p>
-              <p id="emoticonPreview" class="text-xs text-amber-300 ml-auto"></p>
+              <p id="emoticonPreview" class="text-sm text-amber-300 ml-auto"></p>
             </div>
           </div>
 
@@ -146,32 +127,25 @@
             <p id="sigError" class="hidden text-xs text-rose-400 mt-1">Handwritten signature is required.</p>
           </div>
 
-          <button type="submit"
+          <button id="submitBtn" type="submit"
             class="w-full py-3 rounded-xl font-bold text-sm bg-gradient-to-r from-amber-300 to-yellow-500 text-slate-950 hover:from-amber-200 hover:to-yellow-400 transition">
-            Stick to Board
+            Stick to Live Board
           </button>
         </form>
       </section>
 
-      <!-- Right: Single Unified Blackboard / Whiteboard -->
       <section id="boardColumn" class="lg:col-span-8">
         <div id="boardFrame" class="board-surface rounded-2xl overflow-hidden transition-all duration-300">
-          <!-- Board Header -->
           <div class="px-6 pt-5 pb-3 flex flex-wrap items-center justify-between gap-2 border-b border-current/15">
-            <div>
-              <span class="font-chalk text-3xl tracking-wide opacity-95">Everyone's Signatures &bull; 2026</span>
-            </div>
+            <span class="font-chalk text-3xl tracking-wide opacity-95">Everyone's Signatures &bull; 2026</span>
             <span id="countLabel" class="text-xs font-semibold px-3 py-1 rounded-full bg-black/25 text-amber-200">
               0 signed
             </span>
           </div>
 
-          <!-- Freeform Chalk/Marker Canvas Area -->
           <div id="boardCanvasArea" class="p-6 min-h-[540px] grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-x-8 gap-y-10 items-start">
-            <!-- Signatures injected here -->
           </div>
 
-          <!-- Chalk / Marker Tray -->
           <div class="chalk-tray h-5 px-6 flex items-center gap-3">
             <span class="w-8 h-2 rounded-full bg-amber-100/80"></span>
             <span class="w-7 h-2 rounded-full bg-sky-200/80"></span>
@@ -186,28 +160,31 @@
   <canvas id="confettiCanvas" class="fixed inset-0 pointer-events-none z-50"></canvas>
 
   <script>
-    const STORAGE_KEY = 'nye_2026_board_v3_blank';
-    const FUNNY_EMOTICONS = [
-      '(ง •̀_•́)ง', 'ლ(╹◡╹ლ)', '(づ｡◕‿‿◕｡)づ', '¯\_(ツ)_/¯',
-      '(☞ﾟヮﾟ)☞', 'ʕ•ᴥ•ʔ', '(⌐■_■)', '٩(ˊᗜˋ*)و',
-      '(｡•̀ᴗ-)✧', '(=^･ω･^=)', '＼(＾O＾)／', '(•̀ᴗ•́)و'
+    const FIREBASE_DB_URL = "https://imran-4239d-default-rtdb.europe-west1.firebasedatabase.app";
+    const DB_ENDPOINT = `${FIREBASE_DB_URL.replace(/\/$/, '')}/signatures.json`;
+
+    const FUNNY_EMOJIS = [
+      '🤪', '🥳', '😎', '🦄', '🦖', '🐵',
+      '🤠', '🦊', '🐧', '🐸', '🦁', '🐼',
+      '🐙', '🚀', '🕺', '💃', '🤩', '😜',
+      '🧙‍♂️', '🦸', '🤖', '👻', '🍕', '🎉'
     ];
 
-    function getNameEmoticon(name) {
+    function getNameEmoji(name) {
       let hash = 0;
       const clean = name.trim().toLowerCase();
       for (let i = 0; i < clean.length; i++) {
         hash = (hash * 31 + clean.charCodeAt(i)) >>> 0;
       }
-      return FUNNY_EMOTICONS[hash % FUNNY_EMOTICONS.length];
+      return FUNNY_EMOJIS[hash % FUNNY_EMOJIS.length];
     }
 
-    // Signature Canvas
     const pad = document.getElementById('signaturePad');
     const pctx = pad.getContext('2d');
     let drawing = false;
     let hasSigned = false;
     let isWhiteboard = false;
+    let entries = [];
 
     function setupPad() {
       const ratio = Math.max(window.devicePixelRatio || 1, 1);
@@ -220,7 +197,6 @@
       pctx.lineJoin = 'round';
       pctx.strokeStyle = isWhiteboard ? '#0f172a' : '#fef3c7';
     }
-
     setTimeout(setupPad, 40);
 
     function coords(e) {
@@ -262,25 +238,10 @@
       hasSigned = false;
     });
 
-    function loadEntries() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed)) return parsed;
-        }
-      } catch (e) {}
-      return [];
-    }
-
-    function saveEntries(list) {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(list)); } catch (e) {}
-    }
-
-    let entries = loadEntries();
-
     function esc(s) {
-      return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      return String(s || '')
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
 
     function renderBoard() {
@@ -298,38 +259,56 @@
       }
 
       area.innerHTML = entries.map(item => {
-        const emo = getNameEmoticon(item.name);
-        const sigSrc = isWhiteboard ? (item.sigDark || item.sigLight) : (item.sigLight || item.sigDark);
+        const emoji = getNameEmoji(item.name);
         const nameColor = isWhiteboard ? 'text-slate-900' : 'text-amber-200';
         const subColor = isWhiteboard ? 'text-slate-600' : 'text-emerald-100/80';
-        const filterStyle = isWhiteboard && !item.sigDark
-          ? 'filter: invert(1) hue-rotate(180deg);'
-          : (!isWhiteboard && !item.sigLight ? 'filter: invert(1) hue-rotate(180deg);' : '');
+        const needsInvert = (isWhiteboard && !item.drawnOnWhite) || (!isWhiteboard && item.drawnOnWhite);
+        const filterStyle = needsInvert ? 'filter: invert(1) hue-rotate(180deg);' : '';
 
         return `
           <div class="relative px-2 py-1" style="transform: rotate(${item.tilt || 0}deg);">
-            <div class="flex items-baseline justify-between gap-2">
+            <div class="flex items-center justify-between gap-2">
               <span class="font-chalk text-3xl font-bold ${nameColor} leading-none">${esc(item.name)}</span>
-              <span class="text-xs font-mono ${subColor} shrink-0">${esc(emo)}</span>
+              <span class="text-2xl leading-none shrink-0 select-none" aria-hidden="true">${emoji}</span>
             </div>
             <p class="font-chalk text-xl ${subColor} leading-tight mt-1">${esc(item.resolution)}</p>
-            <img src="${sigSrc}" alt="${esc(item.name)} signature" style="${filterStyle}"
+            <img src="${item.sig}" alt="${esc(item.name)} signature" style="${filterStyle}"
               class="h-16 w-auto max-w-full object-contain mt-1 select-none" />
           </div>
         `;
       }).join('');
     }
 
+    async function fetchLiveSignatures() {
+      const statusEl = document.getElementById('syncStatus');
+      try {
+        const res = await fetch(DB_ENDPOINT);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        const list = data
+          ? Object.entries(data).map(([id, val]) => ({ id, ...val })).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0))
+          : [];
+        entries = list;
+        renderBoard();
+        statusEl.textContent = 'Live synced across all devices';
+        statusEl.className = 'text-xs text-emerald-400 mt-0.5';
+      } catch (err) {
+        statusEl.textContent = 'Sync error — check Firebase Database rules';
+        statusEl.className = 'text-xs text-rose-400 mt-0.5';
+      }
+    }
+
     const nameInput = document.getElementById('signerName');
     const emoPreview = document.getElementById('emoticonPreview');
     nameInput.addEventListener('input', () => {
       const v = nameInput.value.trim();
-      emoPreview.textContent = v ? `Emoticon: ${getNameEmoticon(v)}` : '';
+      emoPreview.textContent = v ? `Your emoji: ${getNameEmoji(v)}` : '';
     });
 
-    document.getElementById('signForm').addEventListener('submit', (e) => {
+    document.getElementById('signForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const resInput = document.getElementById('signerResolution');
+      const submitBtn = document.getElementById('submitBtn');
       const nameVal = nameInput.value.trim();
       const resVal = resInput.value.trim();
 
@@ -348,30 +327,41 @@
 
       if (!ok) return;
 
-      const dataUrl = pad.toDataURL('image/png');
-      const tilt = Number(((Math.random() * 5) - 2.5).toFixed(1));
-
-      entries.unshift({
-        id: 'e-' + Date.now(),
+      const payload = {
         name: nameVal,
         resolution: resVal,
-        sigLight: isWhiteboard ? null : dataUrl,
-        sigDark: isWhiteboard ? dataUrl : null,
-        tilt
-      });
+        sig: pad.toDataURL('image/png'),
+        drawnOnWhite: isWhiteboard,
+        tilt: Number(((Math.random() * 5) - 2.5).toFixed(1)),
+        createdAt: Date.now()
+      };
 
-      saveEntries(entries);
-      renderBoard();
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Posting to live wall...';
 
-      nameInput.value = '';
-      resInput.value = '';
-      emoPreview.textContent = '';
-      pctx.clearRect(0, 0, pad.width, pad.height);
-      hasSigned = false;
-      launchConfetti();
+      try {
+        const res = await fetch(DB_ENDPOINT, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error('Failed to save');
+        await fetchLiveSignatures();
+
+        nameInput.value = '';
+        resInput.value = '';
+        emoPreview.textContent = '';
+        pctx.clearRect(0, 0, pad.width, pad.height);
+        hasSigned = false;
+        launchConfetti();
+      } catch (err) {
+        alert('Could not post to Firebase. Check your Realtime Database rules.');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Stick to Live Board';
+      }
     });
 
-    // Toggle Blackboard / Whiteboard
     const boardFrame = document.getElementById('boardFrame');
     const toggleSurfaceBtn = document.getElementById('toggleSurfaceBtn');
     toggleSurfaceBtn.addEventListener('click', () => {
@@ -385,7 +375,6 @@
       renderBoard();
     });
 
-    // Toggle Board Only View
     let boardOnly = false;
     const toggleFormBtn = document.getElementById('toggleFormBtn');
     const composerPanel = document.getElementById('composerPanel');
@@ -398,7 +387,6 @@
       toggleFormBtn.textContent = boardOnly ? 'Show Signing Form' : 'Board Only View';
     });
 
-    // Confetti
     function launchConfetti() {
       const c = document.getElementById('confettiCanvas');
       const cx = c.getContext('2d');
@@ -429,7 +417,9 @@
     }
 
     document.getElementById('celebrateBtn').addEventListener('click', launchConfetti);
-    renderBoard();
+
+    fetchLiveSignatures();
+    setInterval(fetchLiveSignatures, 3000);
   </script>
 </body>
 </html>
